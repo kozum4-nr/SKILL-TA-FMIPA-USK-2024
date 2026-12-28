@@ -11,7 +11,7 @@ Source: `_PANDUAN TA-TESIS 2024_Final.pdf` (152 PDF pages), chapter V, section 5
 - §5.2.1, p. 47: separate list of tables and figures required when more than two such items occur. Confirm interpretation of counts with program if ambiguous.
 
 ## Not yet verified
-Program-specific D-III requirements, the cover artwork, exact title-page line spacing, signature placements, citation rules, and possible amendments. Do not claim compliance for these until independently inspected and confirmed.
+Program-specific supplements, exact title-page line spacing, signature placements and possible amendments require separate confirmation. Citation and logo provenance were subsequently audited as described below; complex APA rules still require review.
 
 ## User-approved naming override (2026-12-29)
 For diploma program names, write D1/D2/D3/D4 rather than D-I/D-II/D-III/D-IV. Example: Program Studi D3 Manajemen Informatika. This does not alter chapter or folio numbering. The official template cover uses uppercase presentation; in normal prose retain standard capitalization. All generated text must explicitly use Times New Roman, including styles, numbering, tables, captions, header/footer and theme defaults.
@@ -21,3 +21,6 @@ Seven student proposals (six PDFs, one DOCX) supplied as examples under revision
 
 ## Logo asset
 `assets/logo-usk.png`: 169 × 163 px, extracted from the first page of the official local `template TA 2024.pdf` (Lampiran 7; embedded image xref 22), converted losslessly from decoded JPEG to PNG to support insertion. Use proportionally, black artwork, centered. Do not claim high-resolution or redraw. Rights belong to the university. The image's original resolution limits print quality.
+
+## Verifikasi tambahan: §5.2.1 dan §5.4–5.5
+Hlm. 45–47: proposal menggunakan halaman judul (tanpa sampul tambahan); laporan akhir memiliki sampul dan halaman judul. Halaman judul dihitung i, pengesahan ii, keduanya tidak tampil nomor. Bebas plagiasi dan abstrak ID/EN hanya laporan akhir; abstrak terpisah dan maksimum 250 kata. Deklarasi bersyarat. Daftar isi mencakup bagian awal hingga akhir dan spasi 1 (antar BAB 2). Daftar tabel/gambar terpisah bila lebih dari 2; daftar singkatan bila diperlukan; daftar lampiran bila lebih dari 1. Daftar kepustakaan APA (hlm. 59–60), bahasa baku efektif (hlm. 61). Arahan dosen: istilah asing dan et al. italic, singkatan asing tegak. Baca citations.md.

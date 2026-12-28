@@ -64,7 +64,7 @@ Perintah ini tidak mengubah file. Audit melaporkan margin, format section, headi
 
 ## Status dan batasan
 
-Generator awal bukan template resmi yang disertifikasi. Daftar isi/SEQ perlu pembaruan field; caption panjang, pengesahan rinci, daftar tabel/gambar dan gambar/ERD memerlukan pemeriksaan atau pekerjaan tambahan. Word MCP Live, Chen ERD, dan Stop Slop adalah referensi opsional, belum dibundel atau dipasang. Tidak ada klaim bahwa dokumen contoh sudah disetujui institusi. PDF akhir menuntut font asli dan verifikasi renderer.
+Skill bukan template resmi yang disertifikasi. Daftar isi/SEQ membutuhkan finalisasi Word; pengesahan, abstrak, dan caption harus dikonfirmasi dari data aktual. Integrasi Chen menggunakan upstream lokal, Stop Slop berupa review bahasa Indonesia, dan Word MCP Live menggunakan server terpisah. Integrasi tidak otomatis dipasang. PDF akhir menuntut font asli dan verifikasi visual.
 
 ## Pengujian lokal
 
@@ -76,3 +76,15 @@ python -m pytest -q
 ## Sumber dan privasi
 
 Panduan FMIPA USK 2024 §5.2–5.3 dan template resmi Lampiran 7–17; audit pembanding tujuh proposal diploma yang masih direvisi dilakukan read-only. Dokumen pembanding beserta data mahasiswa tidak dimasukkan ke repo. Logo disalin dari template resmi untuk penggunaan akademik; hak atas logo tetap pada pemiliknya, bukan lisensi kode Skill. Lihat `references/institutional-rules.md` dan `references/integrations.md`.
+
+## Fitur lanjutan
+- Sitasi otomatis berbasis metadata: baca [aturan sitasi](references/citations.md). Contoh token: `[[cite:sumber1]]` dan `[[narr:sumber1]]`. Istilah asing di `foreign_terms` dan singkatan di `abbreviations`; jangan memakai sumber fiktif.
+- Field daftar isi/pembuka, daftar tabel, gambar dan lampiran; dukungan gambar lokal dan daftar kepustakaan. Pengesahan masih harus diisi dari identitas dan tanda tangan sah.
+- Audit dan perbaikan font pada salinan: `python scripts/report.py edit-font --input lama.docx --output revisi.docx`. Audit struktural dan visual tetap wajib.
+- Finalisasi di Windows: `python scripts/word_finalize.py --input laporan.docx --docx final.docx --pdf final.pdf`, kemudian `python scripts/verify_pdf.py final.pdf` (PyMuPDF). Memerlukan pywin32 dan Microsoft Word yang sudah terpasang.
+- [Integrasi lokal](references/integrations.md): adapter Chen, review Stop Slop bahasa Indonesia, konfigurasi Word MCP Live (tidak otomatis menginstal atau meluncurkan server).
+- Pengujian tanpa pytest: `python tests/run_all.py`.
+
+## Bukti pengujian
+
+Lihat [catatan QA](references/qa.md) untuk hasil pengujian otomatis, Word Windows, Chen dan Word MCP Live. Baca [panduan sitasi](references/citations.md) untuk pengecualian format dan aturan dosen.

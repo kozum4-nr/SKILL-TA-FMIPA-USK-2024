@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate reports; audit OOXML without modifying source; export PDF locally."""
 import argparse, json, shutil, subprocess, tempfile, zipfile, re
+from citations import CitationContext, italic_runs
 from pathlib import Path
 from lxml import etree
 from docx import Document
@@ -45,10 +46,13 @@ def setup(d):
         name=f'TOC {i}'
         if name not in d.styles: d.styles.add_style(name,1)
         s=d.styles[name];s.font.name=FONT;s.font.size=Pt(12);s.paragraph_format.line_spacing=1;s.paragraph_format.first_line_indent=Cm(0)
-    for name in ('Front Matter','Cover Text'):
+    for name in ('Front Matter','Cover Text','Back Matter','Appendix Title'):
         s=d.styles.add_style(name,1);s.base_style=n;s.font.name=FONT;s.paragraph_format.first_line_indent=Cm(0);s.paragraph_format.alignment=A.CENTER
     d.styles['Front Matter'].font.bold=True;d.styles['Front Matter'].font.size=Pt(14)
     d.styles['Cover Text'].paragraph_format.line_spacing=1
+    for name in ('Back Matter','Appendix Title'):
+        t=d.styles[name];t.font.bold=True;t.font.size=Pt(12 if name=='Appendix Title' else 14);t.paragraph_format.keep_with_next=True
+    d.styles['Appendix Title'].paragraph_format.alignment=A.LEFT
     for s in d.sections:
         s.page_height=Cm(29.7);s.page_width=Cm(21);s.left_margin=Cm(3.5);s.right_margin=Cm(3);s.top_margin=Cm(3);s.bottom_margin=Cm(3);s.footer_distance=Cm(2)
 
@@ -82,7 +86,8 @@ def numbering(d,chapter_fmt):
     return nid
 
 def heading(d,title,level,nid,newpage=False):
-    p=d.add_paragraph(title.upper() if level<3 else title,style=f'Heading {level}');p.paragraph_format.page_break_before=newpage
+    p=d.add_paragraph(('\n'+title.upper()) if level==1 else title.upper() if level==2 else title,style=f'Heading {level}');p.paragraph_format.page_break_before=newpage
+    rpr=el('rPr');rpr.append(el('rFonts',ascii=FONT,hAnsi=FONT,eastAsia=FONT,cs=FONT));p._p.get_or_add_pPr().append(rpr)
     np=p._p.get_or_add_pPr().get_or_add_numPr();np.get_or_add_ilvl().val=level-1;np.get_or_add_numId().val=nid
     return p
 
@@ -93,49 +98,103 @@ def diploma_name(name):
 def cover(d,data):
     def line(t,sz=14,bold=True,space=10):
         p=d.add_paragraph(t,style='Cover Text');p.paragraph_format.space_after=Pt(space);r=p.runs[0];r.font.size=Pt(sz);r.bold=bold;return p
-    line(data['title'].upper(),18,True,28);line(data.get('document_type','PROPOSAL PROYEK AKHIR').upper(),16,True,24)
+    line(data['title'].upper(),18,True,28).paragraph_format.space_before=Pt(36);line(data.get('document_type','PROPOSAL PROYEK AKHIR').upper(),16,True,24)
     if data.get('purpose'):line(data['purpose'],12,False,24)
     line('Oleh:',14,False);line(data['author'].upper());line(data['student_id'])
     p=d.add_paragraph(style='Cover Text');p.add_run().add_picture(str(ROOT/'assets/logo-usk.png'),width=Cm(3.8));p.paragraph_format.space_before=Pt(10);p.paragraph_format.space_after=Pt(18)
     for key in ('program','department','faculty','university','year'):
-        if data.get(key):line((diploma_name(str(data[key])) if key=='program' else str(data[key])).upper(),14,True,2)
+        if data.get(key):
+            p=line((diploma_name(str(data[key])) if key=='program' else str(data[key])).upper(),14,True,2)
+            if key=='program':p.paragraph_format.space_before=Pt(96)
 
 def create(src,dst):
-    data=json.loads(Path(src).read_text(encoding='utf-8'));d=Document();setup(d)
+    data=json.loads(Path(src).read_text(encoding='utf-8'));d=Document();setup(d);ctx=CitationContext(data)
+    def para(t):
+        p=d.add_paragraph();ctx.write(p,t);return p
+    def named(title,style='Front Matter',newpage=False):
+        p=d.add_paragraph(title,style=style);p.paragraph_format.page_break_before=newpage
+        if title:field(p,'TC "'+title.replace('"','')+'" \\l 1')
+        return p
+    def toc_field(code):
+        p=d.add_paragraph(style='TOC 1');field(p,code,'Perbarui field di Word (F9).')
+    kind=data.get('report_kind','proposal')
+    if kind not in ('proposal','final'):raise ValueError('report_kind: proposal/final')
+    if kind=='final':
+        headings={x['title'].upper() for x in data.get('front_matter',[])}
+        if not {'PERNYATAAN BEBAS PLAGIASI','ABSTRAK','ABSTRACT'}<=headings:raise ValueError('Laporan akhir memerlukan pernyataan bebas plagiasi dan abstrak ID/EN yang diberikan pengguna')
+    for item in data.get('front_matter',[]):
+        if item['title'].upper() in ('ABSTRAK','ABSTRACT') and sum(len(t.split()) for t in item.get('paragraphs',[]))>250:raise ValueError('Abstrak maksimum 250 kata')
+    def iter_blocks():
+        for ch in data['chapters']:
+            yield ch
+            for sec in ch.get('sections',[]):
+                yield sec
+                yield from sec.get('subsections',[])
+    table_count=sum(len(x.get('tables',[])) for x in iter_blocks())
+    figure_count=sum(len(x.get('figures',[])) for x in iter_blocks())
     level=data.get('program_level')
     if level not in ('diploma','sarjana','magister'):raise ValueError('program_level wajib: diploma/sarjana/magister')
     chapter_fmt='upperRoman'
     front_fmt=data.get('front_page_format','lowerRoman')
     if front_fmt not in ('decimal','lowerRoman'):raise ValueError('front_page_format tidak valid')
     nid=numbering(d,chapter_fmt)
-    cover(d,data);page_number(d.sections[0],front_fmt,1,False)
+    if kind=='final':
+        cover(d,data);page_number(d.sections[0],front_fmt,1,False); d.add_section()
+    cover(d,data);page_number(d.sections[-1],front_fmt,1,False)
+    field(d.paragraphs[-1],r'TC "Halaman Judul" \l 1')
     for item in data.get('approval_pages',[]):
-        s=d.add_section();page_number(s,front_fmt,visible=False);d.add_paragraph(item['title'],style='Front Matter')
-        for t in item.get('paragraphs',[]):d.add_paragraph(t)
+        s=d.add_section();page_number(s,front_fmt,visible=False);named(item['title'])
+        for t in item.get('paragraphs',[]):para(t)
     front=d.add_section();page_number(front,front_fmt,align=A.CENTER)
     for i,item in enumerate(data.get('front_matter',[])):
-        p=d.add_paragraph(item['title'],style='Front Matter');p.paragraph_format.page_break_before=i>0
-        for t in item.get('paragraphs',[]):d.add_paragraph(t)
-    p=d.add_paragraph('DAFTAR ISI',style='Front Matter');p.paragraph_format.page_break_before=bool(data.get('front_matter'))
-    toc=d.add_paragraph(style='TOC 1');field(toc,'TOC \\o "1-3" \\h \\z','Perbarui daftar isi di Word (F9).')
+        p=named(item['title'],newpage=i>0)
+        for t in item.get('paragraphs',[]):
+            p=para(t)
+            if item['title'].upper() in ('ABSTRAK','ABSTRACT'):p.paragraph_format.line_spacing=1
+    p=named('DAFTAR ISI',newpage=bool(data.get('front_matter')))
+    toc_field(r'TOC \o "1-3" \f \h \z')
+    for title,label,count in [('DAFTAR TABEL','Tabel',table_count),('DAFTAR GAMBAR','Gambar',figure_count),('DAFTAR LAMPIRAN','Lampiran',len(data.get('appendices',[])))]:
+        if label=='Lampiran' and data.get('abbreviation_list'):
+            named('DAFTAR SINGKATAN',newpage=True)
+            for abbr,meaning in data['abbreviation_list'].items():para(abbr+' — '+meaning)
+        if count>2 or (label=='Lampiran' and count>1) or (count and data.get('include_all_lists')):
+            named(title,newpage=True);toc_field(r'TOC \h \z \c "'+label+'"')
     main=d.add_section();page_number(main,'decimal',1,align=A.RIGHT)
     def body(items,chapter):
-        for t in items.get('paragraphs',[]):d.add_paragraph(t)
+        for t in items.get('paragraphs',[]):para(t)
         for table in items.get('tables',[]):
             cap=d.add_paragraph(style='Caption');cap.alignment=A.CENTER;cap.paragraph_format.keep_with_next=True
-            cap.add_run(f'Tabel {chapter}.');field(cap,'SEQ Tabel \\s 1');cap.add_run('. '+table['caption'].rstrip('.'))
+            cap.add_run(f'Tabel {chapter}.');field(cap,r'SEQ Tabel \s 1');ctx.write(cap,'. '+table['caption'].rstrip('.'))
+            if len(table['caption'])>75:cap.alignment=A.LEFT
             headers=table['headers'];tb=d.add_table(rows=1,cols=len(headers));tb.style='Table Grid';tb.rows[0]._tr.get_or_add_trPr().append(el('tblHeader'))
             for row,values in [(tb.rows[0],headers)]+[(tb.add_row(),v) for v in table['rows']]:
                 if len(values)!=len(headers):raise ValueError('Jumlah kolom tabel tidak konsisten')
                 for cell,value in zip(row.cells,values):
                     cell.text=str(value);p=cell.paragraphs[0];p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.line_spacing=1
             if table.get('source'):
-                p=d.add_paragraph(table['source']);p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.line_spacing=1;p.runs[0].font.size=Pt(10)
+                p=para(table['source']);p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.line_spacing=1;p.runs[0].font.size=Pt(10)
+        for fig in items.get('figures',[]):
+            path=(Path(src).resolve().parent/fig['path']).resolve()
+            if not path.is_file():raise ValueError('Gambar tidak ditemukan: '+str(path))
+            p=d.add_paragraph();p.alignment=A.CENTER;p.paragraph_format.first_line_indent=Cm(0);p.paragraph_format.keep_with_next=True
+            sh=p.add_run().add_picture(str(path),width=Cm(min(float(fig.get('width_cm',14.5)),14.5)))
+            if sh.height>Cm(19):
+                ratio=Cm(19)/sh.height;sh.width=int(sh.width*ratio);sh.height=Cm(19)
+            cap=d.add_paragraph(style='Caption');cap.alignment=A.LEFT if len(fig['caption'])>75 else A.CENTER
+            cap.add_run(f'Gambar {chapter}.');field(cap,r'SEQ Gambar \s 1');ctx.write(cap,'. '+fig['caption'].rstrip('.')+(' ('+fig['source']+')' if fig.get('source') else ''))
     for i,ch in enumerate(data['chapters'],1):
         heading(d,ch['title'],1,nid,i>1);body(ch,i)
         for sec in ch.get('sections',[]):
             heading(d,sec['title'],2,nid);body(sec,i)
             for sub in sec.get('subsections',[]):heading(d,sub['title'],3,nid);body(sub,i)
+    if ctx.refs:
+        named('DAFTAR KEPUSTAKAAN','Back Matter',True);ctx.bibliography(d)
+    for app_no,app in enumerate(data.get('appendices',[]),1):
+        p=named('','Appendix Title',True);p.add_run('Lampiran ');field(p,'SEQ Lampiran');ctx.write(p,'. '+app['title']);field(p,'TC "Lampiran '+str(app_no)+'. '+app['title'].replace('"','')+'" \\l 1')
+        for t in app.get('paragraphs',[]):para(t)
+    if data.get('biodata'):
+        named('BIODATA','Back Matter',True)
+        for t in data['biodata']:para(t)
     d.settings.element.append(el('updateFields',val='true'))
     for part in d.part.package.parts:
         if hasattr(part,'element'):fonts(part.element)
@@ -152,6 +211,29 @@ def create(src,dst):
                         if 'typeface' in node.attrib:node.set('typeface',FONT)
                 payload=etree.tostring(root,encoding='UTF-8',xml_declaration=True,standalone=True)
             target.writestr(item,payload)
+
+def edit_font(src,dst):
+    # Preserve every ZIP entry and only normalize existing run-font attributes.
+    # Reject signatures, protection, and external active content; do not rebuild DOCX.
+    import hashlib
+    with zipfile.ZipFile(src) as source:
+        names=source.namelist()
+        if any(x.startswith('_xmlsignatures/') or 'vbaProject' in x for x in names):raise ValueError('Dokumen bertanda tangan atau mengandung macro; hentikan')
+        settings=etree.fromstring(source.read('word/settings.xml'))
+        if settings.find(qn('w:documentProtection')) is not None:raise ValueError('Dokumen memiliki proteksi; hentikan')
+        with zipfile.ZipFile(dst,'x',zipfile.ZIP_DEFLATED) as target:
+            for item in source.infolist():
+                payload=source.read(item.filename)
+                if item.filename.startswith('word/') and item.filename.endswith('.xml') and not item.filename.startswith('word/fontTable'):
+                    root=etree.fromstring(payload)
+                    before=etree.tostring(root)
+                    fonts(root)
+                    if item.filename.startswith('word/theme/'):
+                        for node in root.xpath('//*[local-name()="latin" or local-name()="ea" or local-name()="cs" or local-name()="font"]'):
+                            if 'typeface' in node.attrib:node.set('typeface',FONT)
+                    if etree.tostring(root)!=before:payload=etree.tostring(root,encoding='UTF-8',xml_declaration=True,standalone=True)
+                target.writestr(item,payload)
+    return audit(dst)
 
 def audit(path):
     d=Document(path);sections=[];violations=[]
@@ -184,9 +266,10 @@ def render(src,dst):
         shutil.copyfile(p,dst)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['create','audit','render']);p.add_argument('--input',required=True);p.add_argument('--output');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['create','audit','render','edit-font']);p.add_argument('--input',required=True);p.add_argument('--output');a=p.parse_args()
     if a.command=='audit':print(json.dumps(audit(a.input),ensure_ascii=False,indent=2))
     else:
         if not a.output:p.error('--output wajib')
         if Path(a.input).resolve()==Path(a.output).resolve() or Path(a.output).exists():p.error('Output sudah ada atau sama dengan input; gunakan nama baru')
-        (create if a.command=='create' else render)(a.input,a.output)
+        if a.command=='edit-font':print(json.dumps(edit_font(a.input,a.output),ensure_ascii=False,indent=2))
+        else:(create if a.command=='create' else render)(a.input,a.output)
