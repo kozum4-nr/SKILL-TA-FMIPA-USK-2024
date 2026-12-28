@@ -147,13 +147,25 @@ git ls-remote origin refs/heads/main
 
 Di perangkat lain jalankan `git pull --ff-only origin main`, lalu muat ulang skill. Jika tidak punya izin push, gunakan pull request.
 
-## Checklist sebelum menyerahkan laporan
+## Checklist Validasi Akhir Dokumen
 
-- Panduan resmi FMIPA USK 2024 mengungguli contoh proposal yang masih direvisi.
-- Setiap gambar pada BAB memiliki caption dan rujukan; logo cover tidak memerlukan caption BAB.
-- Caption dan gambar berada di halaman yang sama, header tabel berulang saat tabel melintasi halaman.
-- Daftar isi dan daftar ilustrasi cocok dengan isi; tidak ada subbab kosong atau referensi silang salah.
-- Field dan penomoran Word diperbarui; PDF diperiksa secara visual halaman demi halaman.
-- Dokumen asli tidak ditimpa; simpan revisi pada salinan baru.
+Sebelum dokumen dinyatakan siap diserahkan, lakukan pemeriksaan berikut:
 
-**Asal inspirasi:** pola instalasi Git, alur pembaruan, pemetaan berkas, dan penanda ketidakpastian diadaptasi dari [Jesenjuansa/skill-laporan-usk](https://github.com/Jesenjuansa/skill-laporan-usk). Implementasi, aturan dan kode tetap mengikuti repository ini.
+- Pastikan format dokumen mengikuti Panduan Tugas Akhir FMIPA USK 2024 serta ketentuan program studi yang berlaku.
+- Verifikasi konsistensi jenis huruf, ukuran, margin, spasi, heading, dan penomoran halaman.
+- Pastikan tabel dan gambar memiliki nomor, judul atau caption, serta rujukan dalam teks sesuai ketentuan.
+- Periksa kesesuaian daftar isi, daftar tabel, daftar gambar, dan daftar lampiran dengan isi dokumen.
+- Pastikan seluruh sitasi memiliki pasangan dalam daftar kepustakaan dan tidak terdapat referensi fiktif.
+- Perbarui field otomatis Microsoft Word sebelum menghasilkan PDF.
+- Periksa hasil PDF secara visual untuk mendeteksi teks terpotong, gambar bergeser, halaman kosong, atau kesalahan tata letak.
+- Pertahankan dokumen sumber dan simpan hasil revisi sebagai file terpisah.
+
+**Ketentuan:** Bedakan aturan yang diwajibkan pedoman resmi dengan rekomendasi teknis untuk menjaga kualitas dokumen.
+
+---
+
+## Credits and Acknowledgments
+
+Pengembangan skill ini menggunakan pendekatan instalasi berbasis Git, pengelolaan referensi, dan pemeliharaan instruksi yang terinspirasi dari [Jesenjuansa/skill-laporan-usk](https://github.com/Jesenjuansa/skill-laporan-usk).
+
+Aturan akademik, implementasi, dan pengujian pada repository ini dikelola secara mandiri berdasarkan sumber resmi yang relevan.
