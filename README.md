@@ -88,3 +88,72 @@ Panduan FMIPA USK 2024 §5.2–5.3 dan template resmi Lampiran 7–17; audit pem
 ## Bukti pengujian
 
 Lihat [catatan QA](references/qa.md) untuk hasil pengujian otomatis, Word Windows, Chen dan Word MCP Live. Baca [panduan sitasi](references/citations.md) untuk pengecualian format dan aturan dosen.
+
+## Instalasi dan pembaruan di Hermes Agent (Windows)
+
+Gunakan PowerShell. Pastikan terlebih dahulu bahwa Hermes versi Anda memakai direktori skill di bawah ini; lokasi dapat berbeda antarversi.
+
+```powershell
+$skills = Join-Path $env:LOCALAPPDATA 'hermes\skills\productivity'
+New-Item -ItemType Directory -Force -Path $skills | Out-Null
+git clone https://github.com/kozum4-nr/SKILL-TA-FMIPA-USK-2024.git (Join-Path $skills 'skill-ta-fmipa-usk-2024')
+```
+
+Minta agent membaca `SKILL.md` dan muat ulang daftar skill sesuai versi Hermes. Jika folder sudah ada, jangan clone ulang. Untuk memperbarui di perangkat lama atau perangkat baru:
+
+```powershell
+$repo = Join-Path $env:LOCALAPPDATA 'hermes\skills\productivity\skill-ta-fmipa-usk-2024'
+Set-Location $repo
+git status --short
+git pull --ff-only origin main
+```
+
+Jika terdapat perubahan lokal, tinjau dan simpan terlebih dahulu; jangan reset paksa. Git clone tidak memasang dependensi Python, Microsoft Word, atau server MCP.
+
+## Cara memperbarui isi skill
+
+| Perubahan | Berkas |
+|---|---|
+| Instruksi agent | `SKILL.md` |
+| Standar institusi | `references/institutional-rules.md` |
+| Sitasi dan istilah asing | `references/citations.md` |
+| Gaya bahasa | `references/writing.md` |
+| Integrasi Chen, Stop Slop, Word MCP Live | `references/integrations.md` |
+| Generator dan tes | `scripts/`, `tests/` |
+| Contoh, logo dan konfigurasi | `assets/`, `config/` |
+| Panduan pengguna | `README.md` |
+| Catatan pengujian | `references/qa.md` |
+
+1. Baca berkas sebelum mengubahnya, dan cocokkan aturan dengan pedoman resmi. Tandai asal keputusan sebagai `[PANDUAN]` (sertakan halaman), `[USER]` (sertakan tanggal), `[OBSERVASI]` (hasil uji), atau `[PERLU KONFIRMASI]` (belum diputuskan). Jangan mengadopsi preferensi pribadi repository lain sebagai aturan FMIPA.
+2. Perbarui hanya berkas yang relevan. Jangan mengarang NIP, identitas, tanda tangan, DOI, referensi, atau data penelitian.
+3. Jalankan tes, audit hasil DOCX/PDF dan periksa setiap halaman. Pertahankan Times New Roman, penulisan D1-D4, aturan BAB/halaman, serta ketentuan sitasi.
+4. Periksa perubahan dan pastikan tidak ada data mahasiswa, proposal asli, token, API key, atau file rahasia yang ikut di-stage.
+5. Commit dan push tanpa force, lalu cocokkan hash commit lokal dengan remote.
+
+```powershell
+python tests/run_all.py
+git diff --check
+git status --short
+git diff --stat
+# Sesuaikan daftar berkas dengan perubahan yang telah diperiksa.
+git add README.md SKILL.md
+git diff --cached --check
+git diff --cached --stat
+git commit -m 'docs: clarify skill installation and updates'
+git push origin main
+git rev-parse HEAD
+git ls-remote origin refs/heads/main
+```
+
+Di perangkat lain jalankan `git pull --ff-only origin main`, lalu muat ulang skill. Jika tidak punya izin push, gunakan pull request.
+
+## Checklist sebelum menyerahkan laporan
+
+- Panduan resmi FMIPA USK 2024 mengungguli contoh proposal yang masih direvisi.
+- Setiap gambar pada BAB memiliki caption dan rujukan; logo cover tidak memerlukan caption BAB.
+- Caption dan gambar berada di halaman yang sama, header tabel berulang saat tabel melintasi halaman.
+- Daftar isi dan daftar ilustrasi cocok dengan isi; tidak ada subbab kosong atau referensi silang salah.
+- Field dan penomoran Word diperbarui; PDF diperiksa secara visual halaman demi halaman.
+- Dokumen asli tidak ditimpa; simpan revisi pada salinan baru.
+
+**Asal inspirasi:** pola instalasi Git, alur pembaruan, pemetaan berkas, dan penanda ketidakpastian diadaptasi dari [Jesenjuansa/skill-laporan-usk](https://github.com/Jesenjuansa/skill-laporan-usk). Implementasi, aturan dan kode tetap mengikuti repository ini.
