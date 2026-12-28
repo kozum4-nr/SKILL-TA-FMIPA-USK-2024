@@ -21,3 +21,8 @@ Generator mendukung cover, halaman awal/pengesahan generik, penomoran native, ta
 - `report.py edit-font` bekerja pada salinan baru, hanya normalisasi atribut font OOXML; struktur kompleks perlu Word MCP Live/manual. Dilarang mengubah isi secara diam-diam.
 - `scripts/integrations.py` menyediakan adapter Chen, review bahasa, dan konfigurasi Word MCP lokal yang opt-in. Periksa ketersediaan dan audit dependensi; jangan menjalankan instalasi otomatis. Baca `references/integrations.md`.
 - Gunakan Word COM `scripts/word_finalize.py` untuk memperbarui fields, pagination dan ekspor salinan. Jalankan `scripts/verify_pdf.py` dan review visual setiap halaman. Jangan nyatakan rilis final jika pengujian gagal atau integrasi nyata belum diverifikasi.
+
+## Profil, quality gates, dan troubleshooting
+- Untuk laporan magang, praktikum, atau studi kasus, baca `references/document-profiles.md` sebelum menentukan kerangka. Ini profil panduan, bukan mode generator baru atau aturan wajib TA.
+- Jalankan audit read-only `python scripts/quality_audit.py --input <input.json|laporan.docx>`; baca `references/quality-gates.md` dan tindak lanjuti WARNING secara manual. Jangan mengklaim pemeriksaan heuristik sebagai verifikasi visual.
+- Jika field, font, caption, Chen, atau Word MCP bermasalah, baca `references/pitfalls.md` untuk gejala, solusi, dan bukti pengujian.

@@ -179,3 +179,11 @@ Stop Slop — Hardik Pandya — inspirasi pengembangan pemeriksaan kualitas penu
 Word MCP Live — ykarapazar — integrasi pengelolaan dokumen Microsoft Word melalui Model Context Protocol.
 
 skill-laporan-usk — Jesenjuansa — referensi struktur dokumentasi, prosedur instalasi, serta mekanisme pembaruan dan pemeliharaan skill.
+
+## Tiga pengembangan tambahan (hasil audit 2026-12-29)
+
+1. **Profil dokumen non-TA (panduan, belum mode generator khusus):** [magang, praktikum, dan studi kasus](references/document-profiles.md). Instruksi dosen/prodi tetap utama; jangan otomatis memakai format TA untuk semua tugas.
+2. **Quality audit read-only:** `python scripts/quality_audit.py --input input.json` atau `python scripts/quality_audit.py --input laporan.docx`. Periksa [cakupan dan batasannya](references/quality-gates.md). Warning heuristik memerlukan tinjauan manual, bukan bukti kesalahan pasti.
+3. **Katalog pitfall terverifikasi:** [gejala, penyebab, perbaikan dan verifikasi](references/pitfalls.md). Tidak mengambil data pribadi atau catatan proyek milik penulis skill lain.
+
+Pengembangan ini tidak mengubah format resmi proposal/laporan akhir dan tidak otomatis memasang dependensi baru.
