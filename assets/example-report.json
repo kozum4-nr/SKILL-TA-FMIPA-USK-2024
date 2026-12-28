@@ -1,0 +1,80 @@
+{
+  "title": "CONTOH LAPORAN TUGAS AKHIR",
+  "author": "Nama Mahasiswa",
+  "student_id": "NPM",
+  "program": "Program Studi D3 Manajemen Informatika",
+  "faculty": "Fakultas Matematika dan Ilmu Pengetahuan Alam",
+  "year": "2026",
+  "chapters": [
+    {
+      "title": "PENDAHULUAN",
+      "sections": [
+        {
+          "title": "LATAR BELAKANG",
+          "paragraphs": [
+            "Contoh isi yang harus diganti dengan materi dan rujukan terverifikasi."
+          ],
+          "subsections": [
+            {
+              "title": "Ruang lingkup",
+              "paragraphs": [
+                "Uraikan ruang lingkup berdasarkan keputusan penelitian."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "METODE PENELITIAN",
+      "sections": [
+        {
+          "title": "TAHAPAN PENELITIAN",
+          "paragraphs": [
+            "Uraikan metode yang benar-benar digunakan."
+          ],
+          "tables": [
+            {
+              "caption": "Contoh tahapan",
+              "headers": [
+                "Tahap",
+                "Keterangan"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "Analisis"
+                ],
+                [
+                  "2",
+                  "Perancangan"
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "program_level": "diploma",
+  "department": "Departemen Informatika",
+  "university": "Universitas Syiah Kuala, Banda Aceh",
+  "document_type": "Proposal Proyek Akhir",
+  "front_page_format": "lowerRoman",
+  "approval_pages": [
+    {
+      "title": "PENGESAHAN",
+      "paragraphs": [
+        "Contoh halaman pengesahan; lengkapi data dan persetujuan yang sebenarnya."
+      ]
+    }
+  ],
+  "front_matter": [
+    {
+      "title": "KATA PENGANTAR",
+      "paragraphs": [
+        "Contoh kata pengantar."
+      ]
+    }
+  ]
+}

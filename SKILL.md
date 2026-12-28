@@ -1,0 +1,17 @@
+---
+name: skill-ta-fmipa-usk-2024
+description: Membuat, mengaudit, memformat, dan menyiapkan laporan Word akademik DOCX/PDF sesuai Panduan TA FMIPA Universitas Syiah Kuala 2024, termasuk proposal proyek akhir diploma dan laporan akhir. Gunakan untuk cover dengan logo USK, penamaan prodi D1–D4, Times New Roman, penomoran halaman, BAB, subbab, subsubbab, tabel, caption, daftar isi, gambar dan revisi dokumen.
+---
+# SKILL TA-FMIPA-USK-2024
+
+1. Tetapkan jenis dokumen, jenjang, identitas, sumber dan ruang lingkup. Baca `references/institutional-rules.md`. Pedoman resmi mengungguli contoh proposal yang masih direvisi; jangan mengarang identitas, data atau referensi.
+2. Terapkan Times New Roman pada seluruh teks dokumen termasuk cover, heading, daftar isi, footer, tabel, caption dan label diagram yang dibuat. Periksa PDF agar font tidak diganti oleh renderer. Jangan mengubah materi gambar yang sudah diberikan tanpa persetujuan.
+3. Tulis program diploma dengan angka Arab: D1, D2, D3, D4 (contoh: Program Studi D3 Manajemen Informatika). Jangan gunakan D-III atau Diploma III. BAB tetap Romawi, subbab memakai angka Arab dan format halaman mengikuti pedoman. Logo hitam USK tersedia di `assets/logo-usk.png`; jangan menggambar ulang atau mendistorsi.
+4. Buat laporan dengan JSON sesuai `assets/example-report.json`: `python scripts/report.py create --input input.json --output laporan.docx`. Gunakan field asli Word dan semantic heading; perbarui field di Microsoft Word sebelum ekspor. Isi halaman pengesahan dari data aktual, jangan meniru tanda tangan.
+5. Audit DOCX lama dengan `python scripts/report.py audit --input laporan.docx` (read-only). Untuk revisi, buat salinan terpisah, audit elemen kompleks, lakukan perubahan terarah memakai editor Word/OOXML; jangan mengklaim CLI memiliki edit otomatis. Pertahankan teks, gambar, tabel, sitasi, revisi dan field asli. Beri laporan perubahan.
+6. Gunakan `python scripts/report.py render --input laporan.docx --output laporan.pdf` jika LibreOffice dan Times New Roman benar-benar tersedia; Word adalah pilihan utama untuk refresh field. Periksa visual semua halaman: nomor halaman, daftar isi, tabel terpotong, caption, margin, dan font PDF. Jangan nyatakan final jika render atau validasi gagal.
+7. Baca `references/integrations.md` untuk Chen ERD dan Word MCP Live; gunakan hanya integrasi yang sudah dipasang dan diverifikasi. Baca `references/writing.md` untuk kualitas prosa akademik.
+8. Berikan DOCX, PDF dan hasil audit. Jangan mempublikasikan proposal mahasiswa, data pribadi, pedoman PDF lengkap atau secret. Tidak ada unduhan otomatis, telemetri atau eksekusi remote dalam generator.
+
+## Batas otomatisasi
+Generator awal mendukung cover, halaman awal/pengesahan generik, penomoran native, tabel dan TOC field. Format pengesahan rinci, daftar tabel/gambar, gambar/ERD dan caption multi-baris perlu penyuntingan serta verifikasi manual. Jangan menganggap template demonstrasi sebagai laporan siap seminar.
