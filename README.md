@@ -166,6 +166,16 @@ Sebelum dokumen dinyatakan siap diserahkan, lakukan pemeriksaan berikut:
 
 ## Credits and Acknowledgments
 
-Pengembangan skill ini menggunakan pendekatan instalasi berbasis Git, pengelolaan referensi, dan pemeliharaan instruksi yang terinspirasi dari [Jesenjuansa/skill-laporan-usk](https://github.com/Jesenjuansa/skill-laporan-usk).
+SKILL-TA-FMIPA-USK-2024 dikembangkan sebagai proyek independen untuk membantu pembuatan, pemeriksaan, dan revisi dokumen akademik berdasarkan Panduan Tugas Akhir dan Tesis FMIPA Universitas Syiah Kuala 2024.
 
-Aturan akademik, implementasi, dan pengujian pada repository ini dikelola secara mandiri berdasarkan sumber resmi yang relevan.
+Pengembangan proyek ini memperoleh referensi dan dukungan konsep dari:
+
+FMIPA Universitas Syiah Kuala — sumber pedoman akademik dan standar format dokumen.
+
+db-erd-chen — xemiq — referensi dan integrasi pembuatan ERD menggunakan notasi Chen.
+
+Stop Slop — Hardik Pandya — inspirasi pengembangan pemeriksaan kualitas penulisan.
+
+Word MCP Live — ykarapazar — integrasi pengelolaan dokumen Microsoft Word melalui Model Context Protocol.
+
+skill-laporan-usk — Jesenjuansa — referensi struktur dokumentasi, prosedur instalasi, serta mekanisme pembaruan dan pemeliharaan skill.
