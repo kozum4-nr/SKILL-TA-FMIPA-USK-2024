@@ -62,9 +62,6 @@ Perintah ini tidak mengubah file. Audit melaporkan margin, format section, headi
 - `references/` — sumber aturan, batas integrasi, dan panduan bahasa.
 - `tests/` — pengujian struktur DOCX.
 
-## Status dan batasan
-
-Skill bukan template resmi yang disertifikasi. Daftar isi/SEQ membutuhkan finalisasi Word; pengesahan, abstrak, dan caption harus dikonfirmasi dari data aktual. Integrasi Chen menggunakan upstream lokal, Stop Slop berupa review bahasa Indonesia, dan Word MCP Live menggunakan server terpisah. Integrasi tidak otomatis dipasang. PDF akhir menuntut font asli dan verifikasi visual.
 
 ## Pengujian lokal
 
