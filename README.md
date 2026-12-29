@@ -73,10 +73,6 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-## Bukti pengujian
-
-Lihat [catatan QA](references/qa.md) untuk hasil pengujian otomatis, Word Windows, Chen dan Word MCP Live. Baca [panduan sitasi](references/citations.md) untuk pengecualian format dan aturan dosen.
-
 ## Instalasi dan pembaruan di Hermes Agent (Windows)
 
 Gunakan PowerShell. Pastikan terlebih dahulu bahwa Hermes versi Anda memakai direktori skill di bawah ini; lokasi dapat berbeda antarversi.
@@ -110,7 +106,6 @@ Jika terdapat perubahan lokal, tinjau dan simpan terlebih dahulu; jangan reset p
 | Generator dan tes | `scripts/`, `tests/` |
 | Contoh, logo dan konfigurasi | `assets/`, `config/` |
 | Panduan pengguna | `README.md` |
-| Catatan pengujian | `references/qa.md` |
 
 1. Baca berkas sebelum mengubahnya, dan cocokkan aturan dengan pedoman resmi. Tandai asal keputusan sebagai `[PANDUAN]` (sertakan halaman), `[USER]` (sertakan tanggal), `[OBSERVASI]` (hasil uji), atau `[PERLU KONFIRMASI]` (belum diputuskan). Jangan mengadopsi preferensi pribadi repository lain sebagai aturan FMIPA.
 2. Perbarui hanya berkas yang relevan. Jangan mengarang NIP, identitas, tanda tangan, DOI, referensi, atau data penelitian.
