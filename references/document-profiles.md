@@ -26,3 +26,8 @@ Status: [OBSERVASI] 2026-12-29. Profil ini adalah panduan perencanaan, **bukan**
 
 ## Verifikasi
 Periksa persyaratan tugas masing-masing; jalankan pemeriksaan kualitas dokumen yang relevan. Ketentuan A4/TNR/margin TA hanya diwajibkan untuk profil lain jika instruksi yang berlaku menyatakannya.
+
+## Profil terpisah (keputusan pengguna 2026-12-29)
+- `ta-proposal-tesis`: **SIMATA FMIPA USK 2024** sebagai acuan utama. Baca `profiles-ta-proposal-tesis.md`.
+- `magang-kkp`: **Panduan%20KKP.doc** bagian 5.1-5.3 sebagai sumber aturan; konfirmasi keberlakuan ke prodi. Baca `profiles-magang-kkp.md`. Laporan Baysarah hanya contoh belum tervalidasi.
+- `praktikum`: referensi Jesenjuansa sebagai panduan tambahan, bukan aturan resmi. Profil TA dan KKP tidak boleh dicampur.

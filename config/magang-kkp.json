@@ -1,0 +1,18 @@
+{
+  "profile": "magang-kkp",
+  "paper": "A4",
+  "font": "Times New Roman",
+  "font_pt": 12,
+  "margin_cm": {
+    "left": 3.5,
+    "right": 2.5,
+    "top": 3,
+    "bottom": 3
+  },
+  "body_spacing": 1.5,
+  "first_line_cm": 1.25,
+  "footer_cm": 1.5,
+  "chapter_pt": 14,
+  "subheading_pt": 12,
+  "source": "Panduan%20KKP.doc, D3 Manajemen Informatika FMIPA USK, bagian 5.2-5.3; ketentuan historis, konfirmasi keberlakuan ke prodi"
+}

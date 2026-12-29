@@ -12,6 +12,11 @@ from docx.oxml.ns import qn
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = json.loads((ROOT/'config/fmipa-usk-2024.json').read_text(encoding='utf-8'))
+PROFILES = {'ta-proposal-tesis': 'fmipa-usk-2024.json', 'magang-kkp': 'magang-kkp.json'}
+
+def load_profile(name):
+    if name not in PROFILES: raise ValueError('Profil tidak dikenal: '+name)
+    return json.loads((ROOT/'config'/PROFILES[name]).read_text(encoding='utf-8'))
 FONT = 'Times New Roman'
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 NS = {'w': W}
@@ -235,12 +240,13 @@ def edit_font(src,dst):
                 target.writestr(item,payload)
     return audit(dst)
 
-def audit(path):
+def audit(path,profile_name='ta-proposal-tesis'):
+    profile=load_profile(profile_name)
     d=Document(path);sections=[];violations=[]
     for i,s in enumerate(d.sections):
         margins={k:round(getattr(s,k+'_margin').cm,2) for k in ('left','right','top','bottom')};pn=s._sectPr.find(qn('w:pgNumType'))
         sections.append({'index':i,'margin_cm':margins,'page_format':pn.get(qn('w:fmt')) if pn is not None else None})
-        if margins!=PROFILE['margin_cm']:violations.append(f'Margin section {i}: {margins}')
+        if margins!=profile['margin_cm']:violations.append(f'Margin section {i}: {margins}')
     with zipfile.ZipFile(path) as z:
         for name in z.namelist():
             if not name.startswith('word/') or not name.endswith('.xml') or name.startswith(('word/theme/','word/fontTable')):continue
@@ -266,10 +272,12 @@ def render(src,dst):
         shutil.copyfile(p,dst)
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('command',choices=['create','audit','render','edit-font']);p.add_argument('--input',required=True);p.add_argument('--output');a=p.parse_args()
-    if a.command=='audit':print(json.dumps(audit(a.input),ensure_ascii=False,indent=2))
+    p=argparse.ArgumentParser();p.add_argument('command',choices=['create','audit','render','edit-font']);p.add_argument('--input',required=True);p.add_argument('--output');p.add_argument('--profile',choices=list(PROFILES),default='ta-proposal-tesis');a=p.parse_args()
+    if a.command=='audit':print(json.dumps(audit(a.input,profile_name=a.profile),ensure_ascii=False,indent=2))
     else:
         if not a.output:p.error('--output wajib')
         if Path(a.input).resolve()==Path(a.output).resolve() or Path(a.output).exists():p.error('Output sudah ada atau sama dengan input; gunakan nama baru')
         if a.command=='edit-font':print(json.dumps(edit_font(a.input,a.output),ensure_ascii=False,indent=2))
-        else:(create if a.command=='create' else render)(a.input,a.output)
+        else:
+            if a.command=='create' and a.profile!='ta-proposal-tesis':p.error('Generator KKP belum diimplementasikan; gunakan audit --profile magang-kkp dan pemeriksaan manual')
+            (create if a.command=='create' else render)(a.input,a.output)

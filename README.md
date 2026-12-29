@@ -187,3 +187,11 @@ skill-laporan-usk — Jesenjuansa — referensi struktur dokumentasi, prosedur i
 3. **Katalog pitfall terverifikasi:** [gejala, penyebab, perbaikan dan verifikasi](references/pitfalls.md). Tidak mengambil data pribadi atau catatan proyek milik penulis skill lain.
 
 Pengembangan ini tidak mengubah format resmi proposal/laporan akhir dan tidak otomatis memasang dependensi baru.
+
+## Profil TA dan KKP dipisahkan
+
+**Fokus utama:** TA, proposal, tesis dengan pedoman SIMATA FMIPA USK 2024. Baca [profil TA](references/profiles-ta-proposal-tesis.md). Generator dan audit default tetap menggunakan konfigurasi TA (margin kanan 3 cm).
+
+**Modul tambahan:** magang/KKP dengan sumber `Panduan%20KKP.doc`, bukan contoh Baysarah. Baca [profil KKP](references/profiles-magang-kkp.md). Audit read-only: `python scripts/report.py audit --input laporan-kkp.docx --profile magang-kkp` (margin kanan 2,5 cm, footer 1,5 cm). Generator KKP belum tersedia; sistem menolak `create --profile magang-kkp` sampai alur dokumen KKP benar-benar diuji.
+
+Praktikum tetap panduan tambahan dari Jesenjuansa, bukan ketentuan resmi FMIPA. Tidak ada dokumen mahasiswa atau pedoman lengkap pihak ketiga yang disalin ke repository.

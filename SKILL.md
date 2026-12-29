@@ -26,3 +26,10 @@ Generator mendukung cover, halaman awal/pengesahan generik, penomoran native, ta
 - Untuk laporan magang, praktikum, atau studi kasus, baca `references/document-profiles.md` sebelum menentukan kerangka. Ini profil panduan, bukan mode generator baru atau aturan wajib TA.
 - Jalankan audit read-only `python scripts/quality_audit.py --input <input.json|laporan.docx>`; baca `references/quality-gates.md` dan tindak lanjuti WARNING secara manual. Jangan mengklaim pemeriksaan heuristik sebagai verifikasi visual.
 - Jika field, font, caption, Chen, atau Word MCP bermasalah, baca `references/pitfalls.md` untuk gejala, solusi, dan bukti pengujian.
+
+## Profil resmi yang dipisahkan (keputusan pengguna 2026-12-29)
+
+- **Utama: `ta-proposal-tesis`**. Gunakan `references/profiles-ta-proposal-tesis.md`, SIMATA FMIPA USK 2024, dan `config/fmipa-usk-2024.json`. Generator `create` menggunakan profil ini; jangan terapkan format KKP.
+- **Tambahan: `magang-kkp`**. Gunakan `references/profiles-magang-kkp.md` dan `config/magang-kkp.json`. Sumber aturan: Panduan%20KKP.doc bagian 5.1-5.3. Contoh Baysarah belum tervalidasi dan tidak menjadi aturan. Mode ini saat ini mendukung audit margin melalui `python scripts/report.py audit --input laporan-kkp.docx --profile magang-kkp`, **belum** generator otomatis KKP.
+- Praktikum mengikuti `references/document-profiles.md` sebagai panduan nonresmi berdasarkan Jesenjuansa. Jangan memaksakan format TA atau KKP untuk praktikum.
+- Pilih profil secara eksplisit sebelum audit/generasi. `python scripts/report.py audit --input laporan-ta.docx --profile ta-proposal-tesis`. Default tetap TA untuk kompatibilitas. Tidak ada pengubahan file sumber secara otomatis.
